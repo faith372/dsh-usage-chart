@@ -583,6 +583,59 @@ body[data-ds-dark-theme] .duc-chart-tooltip { box-shadow: 0 8px 22px rgba(0, 0, 
   color: var(--duc-anomaly);
 }
 
+/* 成本是默认唯一显示项：即使带估算 ≈，也保持主文字权重。 */
+.duc-cost {
+  opacity: 1;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.92));
+}
+
+/* 用量行显示项：胶囊复选，选中态跟随主题强调色，触控区不小于 20px 高。 */
+.duc-display-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.duc-display-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 1px 8px 1px 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l3, rgba(127, 127, 127, 0.24));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.74));
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.duc-display-chip:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.12));
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.9));
+}
+.duc-display-chip:has(input:checked) {
+  border-color: color-mix(in srgb, var(--duc-miss) 45%, transparent);
+  background: color-mix(in srgb, var(--duc-miss) 12%, transparent);
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.94));
+}
+.duc-display-chip:focus-within {
+  outline: 2px solid var(--duc-miss);
+  outline-offset: 1px;
+}
+.duc-display-chip input {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--duc-miss, #3478f6);
+  cursor: pointer;
+}
+.duc-display-note { margin-top: 6px; }
+
 @media (max-width: 420px) {
   .duc-panel { padding-inline: 12px; }
   .duc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -598,16 +651,291 @@ body[data-ds-dark-theme] .duc-chart-tooltip { box-shadow: 0 8px 22px rgba(0, 0, 
   .duc-toggle:active,
   .duc-refresh:active,
   .duc-chart-scroll-btn:active { transform: none; }
+  .duc-display-chip { transition: none; }
   .duc-chart-segment,
   .duc-chart-scroll-btn { transition: none; }
   .duc-pressure i { transition: none; }
+}
+
+/* ================================================================== *
+ * 用量面板 v2：三张概览卡片 + 概览 / 逐轮 / 更多 三个分区。
+ * 默认只回答三个问题：花了多少、用了多少、还剩多少；诊断与口径折叠。
+ * ================================================================== */
+.duc-panel.duc-panel-v2 {
+  padding: 12px 12px 14px;
+  border-radius: 14px;
+}
+.duc-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 10px;
+}
+.duc-panel-heading { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.duc-panel-title {
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.94));
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.duc-panel-model {
+  max-width: 200px;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.55));
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duc-panel-head .duc-tier-tag { flex: none; margin-top: 1px; }
+
+.duc-panel-tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.duc-panel-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.68));
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.duc-panel-tab:hover { color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.92)); }
+.duc-panel-tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--duc-miss) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duc-miss) 22%, transparent);
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.94));
+  font-weight: 650;
+}
+.duc-panel-tab:focus-visible { outline: 2px solid var(--duc-miss); outline-offset: 1px; }
+
+.duc-tab-pane { display: flex; flex-direction: column; gap: 10px; }
+.duc-card {
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 2.5%, transparent);
+}
+.duc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.duc-card-title {
+  color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.72));
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.duc-card-meta {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.55));
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 概览主数字：成本是用户打开面板最先要找的答案。 */
+.duc-hero {
+  padding: 12px 13px 10px;
+  border: 1px solid color-mix(in srgb, var(--duc-miss) 22%, transparent);
+  border-radius: 13px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--duc-miss) 9%, transparent), color-mix(in srgb, var(--duc-miss) 2%, transparent));
+}
+.duc-hero-label {
+  color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.72));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.duc-hero-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 2px;
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.96));
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.duc-hero-prefix { font-size: 17px; font-weight: 600; letter-spacing: 0; opacity: 0.62; }
+.duc-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.58));
+  font-size: 10.5px;
+}
+.duc-hero-meta .duc-unknown-chip { margin: 0; }
+
+/* 原生 <details> 的折叠行：统一箭头与键盘焦点。 */
+.duc-disclosure { margin-top: 7px; }
+.duc-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 0;
+  border-radius: 4px;
+  color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.72));
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.45;
+  list-style: none;
+  cursor: pointer;
+}
+.duc-disclosure > summary::-webkit-details-marker { display: none; }
+.duc-disclosure > summary:hover { color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.92)); }
+.duc-disclosure > summary:focus-visible { outline: 2px solid var(--duc-miss); outline-offset: 1px; }
+.duc-disclosure[open] > summary { margin-bottom: 4px; }
+.duc-disclosure-arrow {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.62;
+  transition: transform 120ms ease;
+  transform-origin: center;
+}
+.duc-disclosure[open] > summary .duc-disclosure-arrow { transform: rotate(90deg); }
+
+/* 三列 Token 概览：大数字 + 小标签，一屏只看这三个数。 */
+.duc-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.duc-metric {
+  min-width: 0;
+  padding: 7px 8px 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.duc-metric b {
+  display: block;
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.94));
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duc-metric span {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.56));
+  font-size: 10px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duc-panel-v2 .duc-composition { height: 5px; margin-top: 8px; border-radius: 3px; }
+
+/* 上下文：折叠行本身就是迷你仪表（占用率 + 进度条）。 */
+.duc-context-card { padding: 8px 11px; }
+.duc-context-disclosure { margin-top: 0; }
+.duc-context-summary { gap: 7px; width: 100%; }
+.duc-context-summary .duc-card-title { flex: none; }
+.duc-context-track {
+  flex: 1 1 auto;
+  min-width: 30px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.duc-context-track i { display: block; height: 100%; border-radius: inherit; background: var(--duc-miss); }
+.duc-context-value {
+  flex: none;
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.92));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.duc-context-detail { margin-top: 6px; }
+.duc-context-detail .duc-grid { margin-top: 0; }
+
+/* 余额：金额是主角，币种 / 充值 / 赠送在折叠里。 */
+.duc-panel-v2 .duc-balance-card .duc-bal { gap: 3px; padding-top: 0; }
+.duc-panel-v2 .duc-balance-card .amount {
+  color: var(--dsw-alias-label-primary, rgba(255, 255, 255, 0.95));
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.duc-panel-v2 .duc-balance-breakdown { margin-top: 3px; font-size: 10.5px; }
+
+/* 逐轮：模式切换放右上，只留一行说明。 */
+.duc-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.duc-chart-head .duc-chart-actions { flex-wrap: wrap; justify-content: flex-end; }
+.duc-chart-caption { margin: -3px 0 0; color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.58)); font-size: 10.5px; line-height: 1.45; }
+.duc-chart-card { padding: 10px 8px 8px; overflow: hidden; }
+.duc-chart-card .duc-chart-wrap { margin-top: 0; }
+
+/* 更多：显示项与价格 / 汇率设置。 */
+.duc-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.duc-info-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 5px;
+  margin-top: 8px;
+  color: var(--dsw-alias-label-tertiary, rgba(255, 255, 255, 0.56));
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.duc-info-line b { color: var(--dsw-alias-label-secondary, rgba(255, 255, 255, 0.76)); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .duc-panel-tab,
+  .duc-disclosure-arrow { transition: none; }
 }
 `
 
 /** 幂等注入 <style data-plugin="dsh-usage-chart">（工厂执行时调用一次）。 */
 export function injectPluginCss(): void {
   if (typeof document === 'undefined') return
-  if (document.querySelector(`style[data-plugin-css="${PLUGIN_CSS_ID}"]`) !== null) return
+  const existing = document.querySelector(`style[data-plugin-css="${PLUGIN_CSS_ID}"]`)
+  if (existing !== null) {
+    // HMR keeps the old <style> element: refresh its text so a new bundle's CSS
+    // rules take effect without requiring a full page reload.
+    if (existing.textContent !== PLUGIN_CSS) existing.textContent = PLUGIN_CSS
+    return
+  }
   const tag = document.createElement('style')
   tag.dataset.plugin = 'dsh-usage-chart'
   tag.dataset.pluginCss = PLUGIN_CSS_ID

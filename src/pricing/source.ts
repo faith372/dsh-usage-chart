@@ -69,9 +69,14 @@ export const BUILTIN_PRICING: Record<string, ModelPricing> = {
  */
 BUILTIN_PRICING['deepseek-v4-flash'] = FLASH_PRICING
 BUILTIN_PRICING['deepseek-v4-flash-vision-exp'] = FLASH_PRICING
+/**
+ * 2026-12-14 官方页：V4.1-Flash-1214 仍以 deepseek-flash 计费（旧快照 -1017 同价）。
+ * 这里补上带 v4.1 的模型 id 前缀，避免当前常用模型回落到「未定价模型」。
+ */
+BUILTIN_PRICING['deepseek-v4.1-flash'] = FLASH_PRICING
 
-/** 内置表的核验日期（来源：官方定价页中/英文版，2026-09-10 抓取核验）。 */
-export const BUILTIN_VERIFIED_AT = Date.parse('2026-09-10T00:00:00Z')
+/** 内置表的核验日期（来源：官方定价页中/英文版，2026-12-15 重新核验）。 */
+export const BUILTIN_VERIFIED_AT = Date.parse('2026-12-15T00:00:00Z')
 
 /**
  * Anthropic Claude 官方 API 标准价（USD / 1M tokens）。

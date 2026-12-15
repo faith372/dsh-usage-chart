@@ -16,13 +16,31 @@ export interface UiCopy {
   retryBalanceTitle: string
   officialBalanceTitle: string
   usageDetails: string
+  panelSections: string
+  tabOverview: string
+  tabRounds: string
+  tabMore: string
+  indicatorDisplay: string
+  indicatorReset: string
+  indicatorDisplayNote: string
+  indicatorItems: {
+    cost: string
+    input: string
+    output: string
+    cache: string
+    model: string
+    pressure: string
+    balance: string
+  }
   sessionUsage: string
+  tokenUsage: string
   billedInput: string
   cacheHit: string
   contextUsage: string
   unavailable: string
   sessionEmpty: string
   costEstimate: string
+  costBreakdown: string
   inputCost: string
   outputCost: string
   pricingNote: (miss: string, hit: string, output: string, currencySuffix: string, source: string, verified: string) => string
@@ -47,11 +65,13 @@ export interface UiCopy {
   costModeTitle: string
   refresh: string
   roundExplainer: string
+  durationHint: string
   totalExplainer: string
   compositionExplainer: string
   costExplainer: string
   roundEmpty: string
   accountBalance: string
+  balanceDetails: string
   balanceSourceAccount: string
   balanceSourceApi: string
   loadingBalance: string
@@ -118,6 +138,9 @@ export interface UiCopy {
   pressureBarLabel: (percent: string) => string
   // v1.1.0：上下文构成与压缩诊断
   contextDiagnostics: string
+  contextDetails: string
+  priceSettings: string
+  priceDetails: string
   contextBreakdownTitle: string
   contextApproxNote: string
   systemTokens: string
@@ -144,19 +167,23 @@ export interface UiCopy {
 const COPY: Record<UiLocale, UiCopy> = {
   zh: {
     input: '输入', output: '输出', cache: '缓存', cost: '成本', balance: '余额', usage: '用量',
-    expandUsage: '展开用量面板', collapseUsage: '收起用量面板', retryBalanceTitle: '点击重试余额查询', officialBalanceTitle: '余额来自 DeepSeek 账号或官方 API',
-    usageDetails: '会话用量详情', sessionUsage: '会话用量', billedInput: '计费输入', cacheHit: '缓存命中', contextUsage: '上下文占用', unavailable: '暂无',
+    expandUsage: '展开用量面板（可勾选显示项）', collapseUsage: '收起用量面板', retryBalanceTitle: '点击重试余额查询', officialBalanceTitle: '余额来自 DeepSeek 账号或官方 API',
+    usageDetails: '会话用量详情', panelSections: '用量面板分区', tabOverview: '概览', tabRounds: '逐轮', tabMore: '更多',
+    sessionUsage: '会话用量', tokenUsage: '用量构成', billedInput: '计费输入', cacheHit: '缓存命中', contextUsage: '上下文占用', unavailable: '暂无',
+    indicatorDisplay: '用量行显示项', indicatorReset: '恢复默认（仅成本）',
+    indicatorDisplayNote: '勾选输入框下方「用量」行要显示的内容；默认只显示成本，选择保存在本浏览器。同行其他插件的统计不受这里控制。',
+    indicatorItems: { cost: '成本', input: '输入 tokens', output: '输出 tokens', cache: '缓存命中率', model: '模型', pressure: '上下文压力条', balance: '余额' },
     sessionEmpty: '发送消息后，这里会显示当前会话的 Token 用量。',
-    costEstimate: '成本估算', inputCost: '输入', outputCost: '输出',
+    costEstimate: '成本估算', costBreakdown: '费用构成', inputCost: '输入', outputCost: '输出',
     pricingNote: (miss, hit, output, currencySuffix, source, verified) => `刊例价（空闲/高峰）：未命中输入 ${miss}/1M，命中输入 ${hit}/1M，输出 ${output}/1M ${currencySuffix}。来源 ${source}${verified}。估算值，不代表官方账单。`,
     pricingSourceLabel: '价格来源', pricingVerifiedLabel: '核验于', pricingFileLabel: '覆盖文件', unknownModel: '未定价模型', unpricedMark: '未定价', unpricedExcluded: '部分轮次使用未定价模型（如未收录的 Claude 型号），其成本未计入，合计为下限（≥）。', costUnavailable: '价格快照不可用，无法估算成本。',
     conversionNote: (rate) => `单币种报价统一按 1 USD = ${rate} CNY 换算；显式双币种报价保留原价。刷新汇率会重算需换算的历史与实时成本，不代表历史账单汇率。`,
     cacheWriteNote: (price) => `写缓存单价 ${price}/1M，计入输入费用。内置 Claude 按 5 分钟 TTL 估算；不含 1 小时 TTL、Fast、Batch、地区及额外工具费调整。`,
     roundUsage: '轮次用量', chartDisplay: '图表显示方式', totalMode: '总量', compositionMode: '构成', costMode: '成本',
     totalModeTitle: '按实际 Token 总量比较各轮消耗', compositionModeTitle: '将每轮统一为 100%，比较 Token 构成', costModeTitle: '按各桶 × 单价堆叠成本，柱顶为所选币种金额（按高峰/空闲时段计价）', refresh: '刷新',
-    roundExplainer: '每根柱代表一轮提问与回答', totalExplainer: '柱高表示本轮 Token 总量', compositionExplainer: '每根柱统一为 100%，仅比较 Token 构成', costExplainer: '柱高表示本轮估算成本（按刊例价）',
+    roundExplainer: '每根柱代表一轮提问与回答', durationHint: '虚线＝本轮耗时', totalExplainer: '柱高表示本轮 Token 总量', compositionExplainer: '每根柱统一为 100%，仅比较 Token 构成', costExplainer: '柱高表示本轮估算成本（按刊例价）',
     roundEmpty: '发送消息后，这里会按轮次绘制 Token 用量。',
-    accountBalance: '账户余额', balanceSourceAccount: 'DeepSeek 账号', balanceSourceApi: 'DeepSeek API', loadingBalance: '正在查询账户余额', balanceEnough: '余额充足', balanceLow: '余额不足',
+    accountBalance: '账户余额', balanceDetails: '余额明细', balanceSourceAccount: 'DeepSeek 账号', balanceSourceApi: 'DeepSeek API', loadingBalance: '正在查询账户余额', balanceEnough: '余额充足', balanceLow: '余额不足',
     currency: '币种',
     currencyToggleLabel: '成本显示币种',
     currencyToggleUsdTitle: '成本按美元（USD）显示，选择会在本浏览器中记住',
@@ -190,7 +217,7 @@ const COPY: Record<UiLocale, UiCopy> = {
     pressureBarTitle: (percent) => `上下文压力 ${percent}%`,
     pressureBarLabel: (percent) => `上下文 ${percent}`,
     // v1.1.0：上下文构成与压缩诊断
-    contextDiagnostics: '上下文与压缩诊断',
+    contextDiagnostics: '上下文与压缩诊断', contextDetails: '上下文构成与压缩', priceSettings: '价格与汇率', priceDetails: '价格口径说明',
     contextBreakdownTitle: '上下文构成',
     contextApproxNote: '基于官方 contextBreakdown 投影的启发式近似分桶',
     systemTokens: '系统提示',
@@ -215,19 +242,23 @@ const COPY: Record<UiLocale, UiCopy> = {
   },
   en: {
     input: 'Input', output: 'Output', cache: 'Cache', cost: 'Cost', balance: 'Balance', usage: 'Usage',
-    expandUsage: 'Expand usage panel', collapseUsage: 'Collapse usage panel', retryBalanceTitle: 'Retry balance query', officialBalanceTitle: 'Balance from the DeepSeek account or official API',
-    usageDetails: 'Session usage details', sessionUsage: 'Session usage', billedInput: 'Billed input', cacheHit: 'Cache hit', contextUsage: 'Context used', unavailable: 'N/A',
+    expandUsage: 'Expand usage panel (choose items)', collapseUsage: 'Collapse usage panel', retryBalanceTitle: 'Retry balance query', officialBalanceTitle: 'Balance from the DeepSeek account or official API',
+    usageDetails: 'Session usage details', panelSections: 'Usage panel sections', tabOverview: 'Overview', tabRounds: 'Rounds', tabMore: 'More',
+    sessionUsage: 'Session usage', tokenUsage: 'Token usage', billedInput: 'Billed input', cacheHit: 'Cache hit', contextUsage: 'Context used', unavailable: 'N/A',
+    indicatorDisplay: 'Usage line items', indicatorReset: 'Reset to cost only',
+    indicatorDisplayNote: 'Choose what the "Usage" line under the composer shows. Cost only by default; the choice is saved in this browser. Other plugins sharing this line are not affected.',
+    indicatorItems: { cost: 'Cost', input: 'Input tokens', output: 'Output tokens', cache: 'Cache hit %', model: 'Model', pressure: 'Context pressure bar', balance: 'Balance' },
     sessionEmpty: 'Token usage will appear after you send a message.',
-    costEstimate: 'Estimated cost', inputCost: 'Input', outputCost: 'Output',
+    costEstimate: 'Estimated cost', costBreakdown: 'Cost breakdown', inputCost: 'Input', outputCost: 'Output',
     pricingNote: (miss, hit, output, currencySuffix, source, verified) => `List price (off-peak/peak): cache-miss input ${miss}/1M, cache-hit input ${hit}/1M, output ${output}/1M ${currencySuffix}. Source: ${source}${verified}. Estimate only, not an official bill.`,
     pricingSourceLabel: 'Price source', pricingVerifiedLabel: 'Verified', pricingFileLabel: 'Override file', unknownModel: 'Unpriced model', unpricedMark: 'Unpriced', unpricedExcluded: 'Some rounds used an unpriced model (e.g. an unlisted Claude model); their cost is not included, so the total is a lower bound (≥).', costUnavailable: 'Price snapshot unavailable; cost cannot be estimated.',
     conversionNote: (rate) => `Single-currency quotes use 1 USD = ${rate} CNY; explicit dual-currency quotes retain their original prices. Refreshing FX revalues converted history and live costs, not historical invoices.`,
     cacheWriteNote: (price) => `Cache-write price ${price}/1M, included in input cost. Builtin Claude assumes a 5-minute TTL; 1-hour TTL, Fast, Batch, region and extra tool-fee adjustments are excluded.`,
     roundUsage: 'Usage by round', chartDisplay: 'Chart display', totalMode: 'Total', compositionMode: 'Mix', costMode: 'Cost',
     totalModeTitle: 'Compare rounds by actual Token usage', compositionModeTitle: 'Normalize each round to 100% and compare Token mix', costModeTitle: 'Stack cost by bucket × unit price; bar top shows the selected currency (peak/off-peak tiered)', refresh: 'Refresh',
-    roundExplainer: 'Each bar represents one prompt and response', totalExplainer: 'Bar height shows total Tokens for the round', compositionExplainer: 'Each bar is normalized to 100% to compare Token mix', costExplainer: 'Bar height shows the estimated cost of the round',
+    roundExplainer: 'Each bar represents one prompt and response', durationHint: 'Dotted line = round duration', totalExplainer: 'Bar height shows total Tokens for the round', compositionExplainer: 'Each bar is normalized to 100% to compare Token mix', costExplainer: 'Bar height shows the estimated cost of the round',
     roundEmpty: 'Per-round Token usage will appear after you send a message.',
-    accountBalance: 'Account balance', balanceSourceAccount: 'DeepSeek account', balanceSourceApi: 'DeepSeek API', loadingBalance: 'Loading account balance', balanceEnough: 'Available', balanceLow: 'Insufficient',
+    accountBalance: 'Account balance', balanceDetails: 'Balance details', balanceSourceAccount: 'DeepSeek account', balanceSourceApi: 'DeepSeek API', loadingBalance: 'Loading account balance', balanceEnough: 'Available', balanceLow: 'Insufficient',
     currency: 'Currency',
     currencyToggleLabel: 'Cost display currency',
     currencyToggleUsdTitle: 'Show cost in USD; remembered in this browser',
@@ -261,7 +292,7 @@ const COPY: Record<UiLocale, UiCopy> = {
     pressureBarTitle: (percent) => `Context pressure ${percent}%`,
     pressureBarLabel: (percent) => `Context ${percent}`,
     // v1.1.0：上下文构成与压缩诊断
-    contextDiagnostics: 'Context & Compaction Diagnostics',
+    contextDiagnostics: 'Context & Compaction Diagnostics', contextDetails: 'Context breakdown & compaction', priceSettings: 'Pricing & currency', priceDetails: 'Pricing details',
     contextBreakdownTitle: 'Context Breakdown',
     contextApproxNote: 'Heuristic token breakdown from official contextBreakdown projection',
     systemTokens: 'System Prompt',

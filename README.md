@@ -19,6 +19,11 @@ Interface preview: light English on the left and dark Simplified Chinese on the 
 
 > Both screenshots use fictional demo data only. They contain no real session content, token counts, costs, balances, or API keys.
 
+> **Local patched build**: the panel is now three tabs — Overview / Rounds / More. The
+> default view shows only the key numbers; context breakdown, compaction, pricing details
+> and display-item settings are collapsed or moved to secondary tabs. See
+> [`CHANGES-LOCAL.md`](./CHANGES-LOCAL.md) and the `preview-v2-*.png` offline previews.
+
 The plugin adds a compact indicator below the conversation composer. It shows input/output tokens, cache-hit ratio, estimated cost, active model, a multi-segment context-pressure bar (system/tools/messages breakdown, v1.1.0), and DeepSeek account balance. Click it to open a zero-dependency SVG dashboard with per-turn usage history — including a cost view (every bar shows its own cost value, not just the current round), a duration overlay, anomaly markers, an explainer tooltip (tokens + cost + model + billing tier + duration/TTFT/TPS + **user input source attribution: human/agent/continuation**, v1.1.0 + end reason), horizontally scrollable per-round bars (all rounds, fixed slim bar width, auto-scroll to latest), a dedicated **Context & Compaction Diagnostics section** (system/tools/messages token composition, compaction timeline, freed tokens, summarize cost, context occupancy suggestions, v1.1.0), a dismissible `≈ ¥/$0.00xx` badge on each assistant message, peak/off-peak tiered billing with a live red/green billing-tier tag in the panel (red = peak, green = off-peak, v1.0.1), and official dual-currency pricing (native CNY/USD quotes are preserved) and a shared display FX rate for single-currency quotes.
 
 ```

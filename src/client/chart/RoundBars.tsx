@@ -31,7 +31,8 @@ export interface Segment {
 
 const BAR_HEIGHT = 76
 const PAD_X = 10
-const PAD_TOP = 18
+// 顶部留出值标签 + 耗时虚线的空间，标签在虚线上方而不是被穿过。
+const PAD_TOP = 28
 const LABEL_HEIGHT = 18
 const TICK_HEIGHT = 20
 /** 固定细柱宽与柱间距：无论轮次多少柱宽恒定，视觉不再随数据拥挤。 */
@@ -172,6 +173,32 @@ export function RoundBars({
   const canScrollLeft = scrollable && scrollLeft > 1
   const canScrollRight = scrollable && scrollLeft < maxScroll - 1
 
+  const totalTexts = rounds.map((round) => roundTotalText(copy, round, mode, currency))
+  // 先按原策略决定候选值标签，再从最新一轮往前做碰撞检测：保留当前轮，
+  // 其余标签只有在估算文本宽度不会压到已保留的邻居时才显示。数字 5 字符时
+  // 40px 的柱距原本会零间距粘连（40.3M 与 39.4M），被省略的轮次仍可 hover/
+  // focus 看完整 tooltip，aria-label 里也仍有该轮数值。
+  const showValueBase = rounds.map((_, i) => {
+    const isCurrent = i === n - 1
+    return isCurrent || (mode === 'cost'
+      ? totalTexts[i].length <= COST_LABEL_MAX_CHARS
+      : !scrollable && totalTexts[i].length <= MAX_VALUE_LABEL_CHARS)
+  })
+  const labelVisible = totalTexts.map(() => false)
+  const keptLabels: { x: number; half: number }[] = []
+  for (let i = n - 1; i >= 0; i -= 1) {
+    if (!showValueBase[i]) continue
+    const cx = startX + i * SLOT + BAR_WIDTH / 2
+    const half = (totalTexts[i].length * 7 + 2) / 2
+    // +8 px keeps a visible breathing gap; at a 40 px slot the old 5-char
+    // labels (`40.3M`, `43.2M`, …) were landing flush against each other.
+    const clash = keptLabels.some((label) => Math.abs(label.x - cx) < label.half + half + 8)
+    if (i === n - 1 || !clash) {
+      labelVisible[i] = true
+      keptLabels.push({ x: cx, half })
+    }
+  }
+
   const scrollBy = (dir: 1 | -1): void => {
     const el = scrollRef.current
     if (el === null) return
@@ -220,19 +247,14 @@ export function RoundBars({
             const durationOffset = round.durationMs !== null && hasDuration
               ? Math.min(DURATION_BAND, (round.durationMs / maxDuration) * DURATION_BAND)
               : 0
-            const valueY = Math.max(14 + durationOffset, baseline - totalHeight - 4)
+            // 标签贴在柱顶（有耗时虚线时贴在其上方），顶部留白保证不溢出。
+            const valueY = Math.max(12, baseline - totalHeight - (hasDuration ? durationOffset : 0) - 5)
             const isActive = activeIndex === i
             const isCurrent = i === n - 1
             const flag = flagByTurn.get(round.turn)
             const hit = cacheHitPercent(round.buckets)
-            const totalText = roundTotalText(copy, round, mode, currency)
-            // 值标签策略：当前轮始终显示；成本视角每一轮都显示（仅省略过长文本，
-            // 费用数据逐轮可见）；其余视角在可滚动（密集）时省略非当前轮，
-            // 数值随时在 Tooltip 里。
-            const showValue = isCurrent
-              || (mode === 'cost'
-                ? totalText.length <= COST_LABEL_MAX_CHARS
-                : !scrollable && totalText.length <= MAX_VALUE_LABEL_CHARS)
+            const totalText = totalTexts[i]
+            const showValue = labelVisible[i] === true
             const title = copy.roundTotalLabel(round.turn, isCurrent, totalText)
             return (
               <g

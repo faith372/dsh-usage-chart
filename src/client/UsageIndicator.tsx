@@ -8,6 +8,7 @@ import type { TokenUsageBuckets } from '../pricing/calc.ts'
 import { billedInputTokens, cacheHitPercent, formatMoney, formatTokens } from '../pricing/calc.ts'
 import { currencySymbol, formatBalanceAmount, primaryBalance, useBalance } from './balance.ts'
 import { useDisplayCurrency } from './currency.ts'
+import { useIndicatorItems, type IndicatorItem } from './display.ts'
 import { getUiCopy, useUiLocale } from './i18n.ts'
 import { resolveCost, usePricing } from './pricing-api.ts'
 import { useHistoryRounds } from './rounds/history.ts'
@@ -78,6 +79,8 @@ export function UsageIndicator(props: DockUsageProps): JSX.Element | null {
   const locale = useUiLocale()
   const copy = getUiCopy(locale)
   const { currency, cnyPerUsd } = useDisplayCurrency()
+  const indicatorItems = useIndicatorItems()
+  const shows = (item: IndicatorItem): boolean => indicatorItems.includes(item)
   const [expanded, setExpanded] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const toggleRef = useRef<HTMLButtonElement | null>(null)
@@ -197,19 +200,19 @@ export function UsageIndicator(props: DockUsageProps): JSX.Element | null {
     }
   }, [expanded])
 
-  // 仅 idle 且全空时隐藏；余额失败仍保留重试与面板入口。
-  if (!hasTokens && model === undefined && balanceStatus === 'idle' && !expanded) {
-    return null
-  }
+  // 「用量」入口始终保留：它是面板和显示项设置的唯一入口，空会话、数据未就绪或
+  // 把 7 项都取消勾选时也必须还能打开（不能把自己锁在面板外）。
 
   const parts: { key: string; text: string; estimated?: boolean }[] = []
   if (hasTokens && totals !== undefined) {
-    parts.push({ key: 'input', text: `${copy.input} ${formatTokens(billedInputTokens(totals))}` })
-    parts.push({ key: 'output', text: `${copy.output} ${formatTokens(totals.outputTokens)}` })
-    if (cacheHit !== null) parts.push({ key: 'cache', text: `${copy.cache} ${cacheHit}%` })
+    if (shows('input')) parts.push({ key: 'input', text: `${copy.input} ${formatTokens(billedInputTokens(totals))}` })
+    if (shows('output')) parts.push({ key: 'output', text: `${copy.output} ${formatTokens(totals.outputTokens)}` })
+    if (cacheHit !== null && shows('cache')) parts.push({ key: 'cache', text: `${copy.cache} ${cacheHit}%` })
   }
-  if (costSplitTotal !== null) parts.push({ key: 'cost', text: `${copy.cost} ${costTotalPrefix(costSplitTotal)}${formatMoney(costSplitTotal.total, currency)}`, estimated: costSplitTotal.estimated || costSplitTotal.unpriced })
-  if (model !== undefined) parts.push({ key: 'model', text: model.replace(/^deepseek-/, '') })
+  if (costSplitTotal !== null && shows('cost')) parts.push({ key: 'cost', text: `${copy.cost} ${costTotalPrefix(costSplitTotal)}${formatMoney(costSplitTotal.total, currency)}`, estimated: costSplitTotal.estimated || costSplitTotal.unpriced })
+  if (model !== undefined && shows('model')) parts.push({ key: 'model', text: model.replace(/^deepseek-/, '') })
+  const showPressure = pressurePct !== null && shows('pressure')
+  const showBalance = shows('balance')
 
   const balanceLabel = balanceStatus === 'loading' || (balanceStatus === 'ok' && balance === undefined)
     ? `${copy.balance} …`
@@ -235,40 +238,47 @@ export function UsageIndicator(props: DockUsageProps): JSX.Element | null {
         <span className="duc-toggle-label">{copy.usage}</span>
         <span className="duc-toggle-caret" aria-hidden="true">{expanded ? '▾' : '▸'}</span>
       </button>
-      {parts.map((p, i) => (
-        <span key={p.key} className={p.estimated === true ? 'duc-est' : undefined}>
+		{parts.map((p, i) => (
+			<span key={p.key} className={[p.key === 'cost' ? 'duc-cost' : '', p.estimated === true ? 'duc-est' : ''].filter(Boolean).join(' ') || undefined}>
           {i > 0 && <span className="duc-sep" aria-hidden>·</span>}
           {p.text}
         </span>
       ))}
-      {parts.length > 0 && <span className="duc-sep" aria-hidden>·</span>}
-      {pressurePct !== null && (
-        <span
-          className="duc-pressure"
-          role="img"
-          aria-label={copy.pressureBarLabel(`${pressurePct}%`)}
-          title={pressureTitle}
-          data-level={pressurePct >= 90 ? 'critical' : pressurePct >= 75 ? 'high' : undefined}
-        >
-          {hasBreakdown ? (
-            <>
-              <span className="duc-pressure-seg duc-pressure-seg-system" style={{ width: `${sysW}%` }} />
-              <span className="duc-pressure-seg duc-pressure-seg-tools" style={{ width: `${toolW}%` }} />
-              <span className="duc-pressure-seg duc-pressure-seg-messages" style={{ width: `${msgW}%` }} />
-            </>
-          ) : (
-            <i style={{ width: `${pressurePct}%` }} />
-          )}
-        </span>
+      {showPressure && (
+        <>
+          {parts.length > 0 && <span className="duc-sep" aria-hidden>·</span>}
+          <span
+            className="duc-pressure"
+            role="img"
+            aria-label={copy.pressureBarLabel(`${pressurePct}%`)}
+            title={pressureTitle}
+            data-level={pressurePct >= 90 ? 'critical' : pressurePct >= 75 ? 'high' : undefined}
+          >
+            {hasBreakdown ? (
+              <>
+                <span className="duc-pressure-seg duc-pressure-seg-system" style={{ width: `${sysW}%` }} />
+                <span className="duc-pressure-seg duc-pressure-seg-tools" style={{ width: `${toolW}%` }} />
+                <span className="duc-pressure-seg duc-pressure-seg-messages" style={{ width: `${msgW}%` }} />
+              </>
+            ) : (
+              <i style={{ width: `${pressurePct}%` }} />
+            )}
+          </span>
+        </>
       )}
-      <button
-        type="button"
-        className="duc-balance"
-        title={balanceStatus === 'error' ? copy.retryBalanceTitle : copy.officialBalanceTitle}
-        onClick={() => void loadBalance()}
-      >
-        {balanceLabel}
-      </button>
+      {showBalance && (
+        <>
+          {(parts.length > 0 || showPressure) && <span className="duc-sep" aria-hidden>·</span>}
+          <button
+            type="button"
+            className="duc-balance"
+            title={balanceStatus === 'error' ? copy.retryBalanceTitle : copy.officialBalanceTitle}
+            onClick={() => void loadBalance()}
+          >
+            {balanceLabel}
+          </button>
+        </>
+      )}
       {expanded && anchor !== null && (
         <div
           className="duc-popover"
