@@ -67,7 +67,7 @@ export function subscribeIndicatorItems(listener: () => void): () => void {
 }
 
 export function useIndicatorItems(): readonly IndicatorItem[] {
-  return useSyncExternalStore(subscribeIndicatorItems, getIndicatorItems)
+  return useSyncExternalStore(subscribeIndicatorItems, getIndicatorItems, getIndicatorItems)
 }
 
 export function setIndicatorItems(next: readonly string[]): void {

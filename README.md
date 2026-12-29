@@ -1,12 +1,18 @@
 # dsh-usage-chart
 
+## v1.2.1 · faith372/dsh-usage-chart@1.2.1
+
+Support DSH 0.4.x while retaining the previous range from 0.1.0-rc.6. Provide React rendering snapshots and preserve currency, indicator preferences and price overrides.
+
+Extract [dsh-usage-chart-v1.2.1.zip](https://github.com/faith372/dsh-usage-chart/releases/download/v1.2.1/dsh-usage-chart-v1.2.1.zip) and choose the directory containing package.json and lib in the DSH plugin manager. This fork ships through GitHub. The npm commands below refer to upstream releases.
+
 > A usage, cost, and account-balance dashboard for DeepSeek Harness Web.
 
-[![npm version](https://img.shields.io/npm/v/dsh-usage-chart)](https://www.npmjs.com/package/dsh-usage-chart)
-[![CI](https://img.shields.io/github/actions/workflow/status/Max-Samson/dsh-usage-chart/ci.yml?branch=main)](https://github.com/Max-Samson/dsh-usage-chart/actions)
+[![Upstream npm version](https://img.shields.io/npm/v/dsh-usage-chart)](https://www.npmjs.com/package/dsh-usage-chart)
+[![CI](https://img.shields.io/github/actions/workflow/status/faith372/dsh-usage-chart/ci.yml?branch=main)](https://github.com/faith372/dsh-usage-chart/actions)
 [![License](https://img.shields.io/github/license/Max-Samson/dsh-usage-chart)](./LICENSE)
 
-[简体中文](./README_ZH.md) · [Report an issue](https://github.com/Max-Samson/dsh-usage-chart/issues) · [Changelog (EN)](./CHANGELOG.md) · [更新日志（中文）](./CHANGELOG_ZH.md)
+[简体中文](./README_ZH.md) · [Report an issue](https://github.com/faith372/dsh-usage-chart/issues) · [Changelog (EN)](./CHANGELOG.md) · [更新日志（中文）](./CHANGELOG_ZH.md)
 
 Interface preview: light English on the left and dark Simplified Chinese on the right. Both variants follow the DSH theme and in-app language setting.
 

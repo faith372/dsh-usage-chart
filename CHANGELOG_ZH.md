@@ -3,6 +3,10 @@
 本文件记录本项目所有重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。英文版见 [CHANGELOG.md](./CHANGELOG.md)。
 
+## [1.2.1] - 2026-12-29
+
+支持 DSH 0.4.x，保留 0.1.0-rc.6 起的旧版范围。补充 React 渲染快照，保留原有的币种、用量行偏好和定价覆盖。
+
 ## [1.2.0] - 2026-12-13
 
 ### 新增

@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       '@deepseek-ai/dsh-client-locale':
-        specifier: '>=0.1.0-rc.6 <0.3.0-0'
+        specifier: '>=0.1.0-rc.6 <0.5.0-0'
         version: 0.1.0-rc.8(e41ce95f3632b2a6a511c95edece078c)
       '@deepseek-ai/dsh-client-ui-conversation':
-        specifier: '>=0.1.0-rc.6 <0.3.0-0'
+        specifier: '>=0.1.0-rc.6 <0.5.0-0'
         version: 0.1.0-rc.8(ce7734094e5360a5b579a0751a3e412e)
       '@deepseek-ai/dsh-client-ui-slots':
-        specifier: '>=0.1.0-rc.6 <0.3.0-0'
+        specifier: '>=0.1.0-rc.6 <0.5.0-0'
         version: 0.1.0-rc.8(@deepseek-ai/cordis@4.0.5)(@deepseek-ai/dsh-invariants@0.1.0-rc.8(@deepseek-ai/cordis@4.0.5))
     devDependencies:
       '@deepseek-ai/cordis':

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). 中文版见 [CHANGELOG_ZH.md](./CHANGELOG_ZH.md).
 
+## [1.2.1] - 2026-12-29
+
+Support DSH 0.4.x while retaining the previous range from 0.1.0-rc.6. Provide React rendering snapshots and preserve currency, indicator preferences and price overrides.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

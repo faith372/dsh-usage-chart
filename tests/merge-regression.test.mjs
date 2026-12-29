@@ -76,7 +76,7 @@ test('session cost sums each round in its own currency and carries the estimate 
   assert.equal(sumRoundCosts([...rounds, { cost: null }], 'cny'), null)
 })
 
-async function loadIndicator() {
+async function loadIndicator(items = ['cost', 'model']) {
   const mocks = new Map([
     ['react', 'import { useEffect, useMemo, useRef, useState } from "react"; export { useEffect, useMemo, useRef, useState }; export const useLayoutEffect = useEffect'],
     ['./balance.ts', 'export const currencySymbol = () => "$"; export const formatBalanceAmount = (value) => value; export const primaryBalance = (balances) => balances?.[0]; export const useBalance = () => ({ status: "idle", data: null, load: async () => {} })'],
@@ -107,11 +107,28 @@ async function loadIndicator() {
       },
     }],
   })
-  const context = { module: { exports: {} }, require: createRequire(import.meta.url), __testHistory: null }
+  const context = {
+    module: { exports: {} }, require: createRequire(import.meta.url), __testHistory: null,
+    localStorage: { getItem: key => key === 'dsh-usage-chart:indicator-items' ? (items === null ? null : JSON.stringify(items)) : null },
+  }
   context.exports = context.module.exports
   runInNewContext(result.outputFiles[0].text, context)
   return { UsageIndicator: context.module.exports.UsageIndicator, context }
 }
+
+test('hidden indicators keep the panel accessible without forcing a balance or model', async () => {
+  for (const items of [null, [], ['cost']]) {
+    const { UsageIndicator, context } = await loadIndicator(items)
+    context.__testHistory = { status: 'ok', rounds: [], totals: undefined, compactions: [], load: async () => {} }
+    const html = renderToStaticMarkup(createElement(UsageIndicator, {
+      sessionId: 'empty',
+      useSession: select => select({ nodes: [] }),
+      useProjection: () => undefined,
+    }))
+    assert.match(html, /class="duc-toggle"/)
+    assert.doesNotMatch(html, /class="duc-balance"/)
+  }
+})
 
 test('indicator consumes chat nodes and keeps the panel cost source current', async () => {
   const { UsageIndicator, context } = await loadIndicator()

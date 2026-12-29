@@ -173,28 +173,28 @@ test('observed costs use the final sample and revalue without adding usage', asy
   assert.equal(repriced[0].cost.usd.total, result[0].cost.usd.total)
 })
 
-test('empty session retains balance error retry button and panel toggle, but hides idle', async () => {
+test('empty session always keeps the panel toggle, and offers balance retries when selected', async () => {
   const mocks = new Map([
-    ['react', 'export { useEffect, useMemo, useRef, useState, useEffect as useLayoutEffect } from "react"'],
+    ['react', 'export { useEffect, useMemo, useRef, useState, useSyncExternalStore, useEffect as useLayoutEffect } from "react"'],
     ['./balance.ts', 'export const currencySymbol=()=>"¥"; export const formatBalanceAmount=(v)=>v; export const primaryBalance=()=>undefined; export const useBalance=()=>({status:globalThis.__status,data:{ok:false},load:async()=>{}})'],
     ['./currency.ts', 'export const useDisplayCurrency=()=>({currency:"cny",cnyPerUsd:7.3})'],
-    ['./i18n.ts', 'export const useUiLocale=()=>"en"; export const getUiCopy=()=>({balance:"Balance",usage:"Usage",expandUsage:"Expand",officialBalanceTitle:"Balance"})'],
+    ['./i18n.ts', 'export const useUiLocale=()=>"en"; export const getUiCopy=()=>({balance:"Balance",usage:"Usage",expandUsage:"Expand",retryBalanceTitle:"Retry balance",officialBalanceTitle:"Balance"})'],
     ['./pricing-api.ts', 'export const usePricing=()=>({table:null}); export const resolveCost=()=>undefined'],
     ['./rounds/history.ts', 'export const useHistoryRounds=()=>({status:"error",rounds:[],load:async()=>{}})'],
     ['./rounds/observed.ts', 'export const useObservedRounds=()=>[]'],
     ['./UsagePanel.tsx', 'export const UsagePanel=()=>null'],
   ])
-  const { api, ctx } = await load('src/client/UsageIndicator.tsx', {}, mocks)
+  const { api, ctx } = await load('src/client/UsageIndicator.tsx', {
+    localStorage: { getItem: key => key === 'dsh-usage-chart:indicator-items' ? '["balance"]' : null },
+  }, mocks)
   const props = { sessionId: 'empty', useSession: (s) => s({ nodes: [] }), useProjection: () => undefined }
   for (const status of ['error', 'loading', 'ok', 'idle']) {
     ctx.__status = status
     const html = renderToStaticMarkup(createElement(api.UsageIndicator, props))
-    if (status === 'idle') assert.equal(html, '')
-    else {
-      assert.match(html, /class="duc-balance"/)
-      assert.match(html, /aria-expanded="false"/)
-      assert.match(html, /Expand/)
-    }
+    assert.match(html, /class="duc-balance"/)
+    assert.match(html, /aria-expanded="false"/)
+    assert.match(html, /Expand/)
+    if (status === 'error') assert.match(html, /Retry balance/)
   }
 })
 

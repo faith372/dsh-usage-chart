@@ -52,7 +52,7 @@ export function subscribeDisplayMeta(listener: () => void): () => void {
 }
 
 export function useDisplayCurrency(): DisplayMeta {
-  return useSyncExternalStore(subscribeDisplayMeta, getDisplayMeta)
+  return useSyncExternalStore(subscribeDisplayMeta, getDisplayMeta, getDisplayMeta)
 }
 
 export function setDisplayCurrency(currency: CostCurrency): void {

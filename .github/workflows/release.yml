@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   publish:
+    # Forks ship their own GitHub assets, never the upstream npm package.
+    if: github.repository == 'Max-Samson/dsh-usage-chart'
     runs-on: ubuntu-latest
     environment: npm
     steps:

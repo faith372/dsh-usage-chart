@@ -355,7 +355,7 @@ export function subscribeUiLocale(listener: () => void): () => void {
 
 /** 组件读活动语言：跟随平台设置切换（zh/en），无需 props 透传。 */
 export function useUiLocale(): UiLocale {
-  return useSyncExternalStore(subscribeUiLocale, getUiLocale)
+  return useSyncExternalStore(subscribeUiLocale, getUiLocale, getUiLocale)
 }
 
 export function getUiCopy(locale: UiLocale): UiCopy {

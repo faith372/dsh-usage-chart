@@ -8,21 +8,29 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createPricingResolver, FALLBACK_PRICING } from '../lib/index.js'
 
-// 仅替换数据 hook；保留真实面板、价格解析、文案与 HStack，防止测试重复实现 UI。
+// 替换数据 hook 和初始页签，保留真实面板、价格解析、文案与 HStack。
 const result = await build({ entryPoints: ['src/client/UsagePanel.tsx'], bundle: true, write: false, format: 'cjs', platform: 'node', external: ['react', 'react/jsx-runtime', 'react-dom'], plugins: [{ name: 'panel-hooks', setup(b) {
-  b.onResolve({ filter: /^\.\/(currency|pricing-api)\.ts$/ }, (a) => a.importer.endsWith('/UsagePanel.tsx') ? { path: a.path, namespace: 'hooks' } : undefined)
+  b.onResolve({ filter: /^\.\/(currency|pricing-api)\.ts$/ }, (a) => /[\\/]UsagePanel\.tsx$/.test(a.importer) ? { path: a.path, namespace: 'hooks' } : undefined)
   b.onLoad({ filter: /.*/, namespace: 'hooks' }, (a) => ({ contents: a.path.includes('currency')
     ? 'export const useDisplayCurrency=()=>globalThis.__meta; export const setDisplayCurrency=()=>{}; export const refreshLiveRate=async()=>"ok";'
     : `export {resolvePricing} from ${JSON.stringify(resolve('src/client/pricing-api.ts'))}; export const usePricing=()=>({table:globalThis.__table});`, loader: 'js', resolveDir: process.cwd() }))
 } }] })
 const resolver = createPricingResolver()
-const context = { module: { exports: {} }, require: createRequire(import.meta.url), __meta: {}, __table: { entries: Object.fromEntries(resolver.list().map((e) => [e.model, e])), fallback: FALLBACK_PRICING } }
+// SSR cannot click the tab strip. Only change the initial tab, keeping real React hooks.
+const load = createRequire(import.meta.url)
+const react = load('react')
+function requireForPanel(name) {
+  if (name !== 'react') return load(name)
+  return { ...react, useState: init => react.useState(init === 'overview' ? context.tab : init) }
+}
+const context = { module: { exports: {} }, require: requireForPanel, __meta: {}, __table: { entries: Object.fromEntries(resolver.list().map((e) => [e.model, e])), fallback: FALLBACK_PRICING } }
 context.exports = context.module.exports
 context.globalThis = context
 runInNewContext(result.outputFiles[0].text, context)
 
 const totals = { uncachedInputTokens: 1, cacheReadTokens: 1, cacheWriteTokens: 1, outputTokens: 1 }
-function render(currency, locale, model = 'claude-opus-5-5', unpriced = false) {
+function render(currency, locale, model = 'claude-opus-5-5', unpriced = false, tab = 'more') {
+  context.tab = tab
   context.__meta = { currency, cnyPerUsd: 7.3 }
   return renderToStaticMarkup(createElement(context.module.exports.UsagePanel, {
     locale, history: { status: 'ok', rounds: [], compactions: [] }, totals, model,
@@ -33,7 +41,7 @@ function render(currency, locale, model = 'claude-opus-5-5', unpriced = false) {
 
 test('panel breakdown and HStack include cache-read cost in both currencies and locales', () => {
   for (const currency of ['cny', 'usd']) for (const locale of ['zh', 'en']) {
-    const html = render(currency, locale)
+    const html = render(currency, locale, 'claude-opus-5-5', false, 'overview')
     const split = html.match(/class="duc-cost-split">(.*?)<\/div>/)[1]
     const symbol = currency === 'cny' ? '¥' : '$'
     for (const n of [1, 2, 3]) assert.ok(split.includes(`${symbol}${n}.000`), split)
@@ -61,6 +69,6 @@ test('native dual-currency prices stay native; unpriced models never advertise z
   assert.match(render('cny', 'zh', 'deepseek-flash'), /显式双币种报价保留原价/)
   const html = render('usd', 'en', 'claude-opus-5-6', true)
   assert.match(html, /Unpriced model/)
-  assert.match(html, /lower bound/)
+  assert.match(render('usd', 'en', 'claude-opus-5-6', true, 'overview'), /lower bound/)
   assert.doesNotMatch(html, /List price|Cache-write price/)
 })
